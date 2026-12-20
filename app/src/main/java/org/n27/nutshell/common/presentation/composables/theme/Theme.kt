@@ -1,6 +1,5 @@
 package org.n27.nutshell.common.presentation.composables.theme
 
-import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.lightColors
@@ -10,8 +9,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import org.n27.nutshell.common.presentation.fundamental.color.Background
 import org.n27.nutshell.common.presentation.fundamental.color.BackgroundInternal
 import org.n27.nutshell.common.presentation.fundamental.color.ContextualColors
@@ -31,13 +28,6 @@ fun Theme(
     val colorPalette = remember { colors }.apply { updateColorsFrom(colors) }
 
     CompositionLocalProvider(LocalColor provides colorPalette) {
-        val activity = LocalContext.current as? Activity
-
-        activity?.window?.apply {
-            statusBarColor = themeDefaultBackground().toArgb()
-            navigationBarColor = Theme.colors.background.neutralAlternative.toArgb()
-        }
-
         MaterialTheme(colors = materialToThemeMappedColors()) { content() }
     }
 }

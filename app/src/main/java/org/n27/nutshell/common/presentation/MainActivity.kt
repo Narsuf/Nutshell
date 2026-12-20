@@ -1,6 +1,7 @@
 package org.n27.nutshell.common.presentation
 
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import org.n27.nutshell.NutshellApplication
 import org.n27.nutshell.databinding.ActivityMainBinding
@@ -16,6 +17,7 @@ class MainActivity : AppCompatActivity() {
         appComponent = (applicationContext as NutshellApplication).appComponent
         appComponent.inject(this)
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)

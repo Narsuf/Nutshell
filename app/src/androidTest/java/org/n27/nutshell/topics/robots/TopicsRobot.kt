@@ -23,6 +23,8 @@ class TopicsRobot(composeTestRule: ComposeTestRule) : ComposeTestRule by compose
     fun clickTopicsItem(index: Int) {
         onNodeWithTag("${TEST_TAG_TOPICS_ITEM}_$index", useUnmergedTree = true)
             .performClick()
+
+        waitForIdle()
     }
 
     fun isTopicsLoaderDisplayed() {

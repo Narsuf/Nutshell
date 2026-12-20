@@ -1,5 +1,6 @@
 package org.n27.nutshell.detail.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import com.n27.nutshell.domain.getDetail
 import com.n27.nutshell.domain.getInfo
 import com.n27.nutshell.presentation.getError
@@ -117,6 +118,50 @@ internal class DetailViewModelTest {
     }
 
     @Test
+    fun `should keep selected tab when detail is requested again`() = runTest {
+        val viewModel = getViewModel()
+        val observer = viewModel.uiState.test(this + UnconfinedTestDispatcher(testScheduler))
+        `when`(repository.getDetail(anyString())).thenReturn(success(getDetail()))
+        viewModel.handleAction(GetDetail)
+        runCurrent()
+        viewModel.handleAction(NavItemClicked(1, "Income"))
+        runCurrent()
+        observer.reset()
+
+        viewModel.handleAction(GetDetail)
+        runCurrent()
+
+        observer.assertValues()
+        observer.close()
+    }
+
+    @Test
+    fun `should restore selected tab from saved state`() = runTest {
+        val savedStateHandle = SavedStateHandle()
+        `when`(repository.getDetail(anyString())).thenReturn(success(getDetail()))
+        getViewModel(savedStateHandle).run {
+            handleAction(GetDetail)
+            runCurrent()
+            handleAction(NavItemClicked(1, "Income"))
+        }
+        val restored = getViewModel(savedStateHandle)
+        val observer = restored.uiState.test(this + UnconfinedTestDispatcher(testScheduler))
+        val expected = getHasContent(
+            info = getInfo(
+                iconUrl = "http://fake.spain.flag.icon.url.com",
+                text = "Spain",
+                value = "54"
+            )
+        )
+
+        restored.handleAction(GetDetail)
+        runCurrent()
+
+        observer.assertValues(getNoContent(), expected)
+        observer.close()
+    }
+
+    @Test
     fun `should emit no content when get detail fails`() = runTest {
         val viewModel = getViewModel()
         val observer = viewModel.uiState.test(this + UnconfinedTestDispatcher(testScheduler))
@@ -150,8 +195,11 @@ internal class DetailViewModelTest {
         observer.close()
     }
 
-    private fun TestScope.getViewModel() = DetailViewModel(
+    private fun TestScope.getViewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle()
+    ) = DetailViewModel(
         key = KEY,
+        savedStateHandle = savedStateHandle,
         repository = repository,
         tracker = tracker,
         coroutineDispatcher = TestDispatcherProvider(StandardTestDispatcher(testScheduler)),

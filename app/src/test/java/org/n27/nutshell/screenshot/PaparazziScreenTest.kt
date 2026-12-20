@@ -1,10 +1,14 @@
 package org.n27.nutshell.screenshot
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.ide.common.rendering.api.SessionParams
@@ -49,10 +53,20 @@ abstract class PaparazziScreenTest(config: TestConfig) {
     fun screenshotTest(content: @Composable () -> Unit) {
         val view = ComposeView(paparazzi.context).apply {
             setViewTreeViewModelStoreOwner(MyViewModelStore())
-            setContent { content.invoke() }
+            setContent {
+                CompositionLocalProvider(
+                    LocalNavigationEventDispatcherOwner provides MyNavigationEventDispatcherOwner(),
+                    content = content,
+                )
+            }
         }
 
         paparazzi.snapshot(view)
+    }
+
+    class MyNavigationEventDispatcherOwner : NavigationEventDispatcherOwner {
+
+        override val navigationEventDispatcher = NavigationEventDispatcher()
     }
 
     class MyViewModelStore : ViewModelStoreOwner {

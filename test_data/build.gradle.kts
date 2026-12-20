@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.kotlin.android)
 }
 
 val properties = Properties().apply {
@@ -13,7 +12,11 @@ android {
     val sdkV = properties.getProperty("sdkV").toInt()
 
     namespace = "com.n27.nutshell"
-    compileSdk = sdkV
+    compileSdk {
+        version = release(sdkV) {
+            minorApiLevel = properties.getProperty("compileSdkMinorV").toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = properties.getProperty("minSdkV").toInt()
@@ -21,14 +24,10 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8) }
 }
 
 dependencies { compileOnly(project(":app")) }
