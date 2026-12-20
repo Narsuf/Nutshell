@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.safe.args)
     alias(libs.plugins.google.services)
@@ -13,16 +12,12 @@ plugins {
 }
 
 //region Jacoco
-jacoco { toolVersion = "0.8.12" }
+jacoco { toolVersion = libs.versions.jacoco.get() }
 
 val exclusions = listOf(
     "**/*Test*.*",
     "**/*Robot*.*",
 )
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8) }
-}
 
 tasks.withType(Test::class) {
     configure<JacocoTaskExtension> {
@@ -41,7 +36,11 @@ android {
     val sdkV = properties.getProperty("sdkV").toInt()
 
     namespace = "org.n27.nutshell"
-    compileSdk = sdkV
+    compileSdk {
+        version = release(sdkV) {
+            minorApiLevel = properties.getProperty("compileSdkMinorV").toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "org.n27.nutshell"
@@ -70,16 +69,14 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures {
         viewBinding = true
         compose = true
     }
-
-    composeOptions { kotlinCompilerExtensionVersion = "1.5.3" }
 
     testOptions {
         unitTests { isIncludeAndroidResources = true }
@@ -94,11 +91,11 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         html.required.set(true)
     }
 
-    val debugTree = fileTree(layout.buildDirectory.dir("intermediates/javac/")) {
+    val debugTree = fileTree(layout.buildDirectory.dir("intermediates/javac/debug/")) {
         exclude(exclusions)
     }
 
-    val kotlinDebugTree = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/")) {
+    val kotlinDebugTree = fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/")) {
         exclude(exclusions)
     }
 
@@ -124,15 +121,17 @@ configurations.all {
 dependencies {
     api(libs.kotlinx.collections.immutable)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.constraintlayout)
 
     // Compose
-    val composeBom = platform("androidx.compose:compose-bom:2025.06.00")
+    val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material)
+    implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.ui.tooling.preview)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
@@ -159,16 +158,18 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     // Lottie
     implementation(libs.lottie)
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.core)
-    testImplementation(libs.mockito.inline)
+    testImplementation(libs.mockito.core)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(project(":test_data"))
 
+    androidTestImplementation(composeBom)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.ui.test.junit4)

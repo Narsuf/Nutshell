@@ -1,6 +1,6 @@
 package org.n27.nutshell.topics.tests
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.n27.nutshell.presentation.getTopicsContent
 import com.n27.nutshell.presentation.getTopicsError

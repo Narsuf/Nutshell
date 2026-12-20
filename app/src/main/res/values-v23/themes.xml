@@ -1,8 +1,0 @@
-<resources>
-
-    <style name="Theme.InANutshell" parent="Base.Theme.InANutshell">
-        <item name="android:navigationBarColor">@color/white</item>
-        <item name="android:statusBarColor">@color/white</item>
-        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
-    </style>
-</resources>

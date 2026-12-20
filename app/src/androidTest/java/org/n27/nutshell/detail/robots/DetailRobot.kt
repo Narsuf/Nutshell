@@ -37,18 +37,24 @@ class DetailRobot(composeTestRule: ComposeTestRule) : ComposeTestRule by compose
         onNodeWithTag("${TEST_TAG_DETAIL_NAV_ITEM}_$index")
             .assertIsDisplayed()
             .performClick()
+
+        waitForIdle()
     }
 
     fun clickSource() {
         onNodeWithTag(TEST_TAG_DETAIL_INFO_ITEM)
             .assertIsDisplayed()
             .performClick()
+
+        waitForIdle()
     }
 
     fun clickBack() {
         onNodeWithTag(TEST_TAG_TOOLBAR_BACK_BUTTON)
             .assertIsDisplayed()
             .performClick()
+
+        waitForIdle()
     }
 
     fun isDetailNavBarNotDisplayed() {

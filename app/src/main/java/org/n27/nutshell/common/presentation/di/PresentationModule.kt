@@ -1,10 +1,10 @@
 package org.n27.nutshell.common.presentation.di
 
 import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.analytics.analytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.google.firebase.crashlytics.ktx.crashlytics
-import com.google.firebase.ktx.Firebase
+import com.google.firebase.crashlytics.crashlytics
+import com.google.firebase.Firebase
 import dagger.Module
 import dagger.Provides
 import org.n27.nutshell.common.dispatcher.CoroutineDispatcherProvider

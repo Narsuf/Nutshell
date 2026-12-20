@@ -1,5 +1,6 @@
 package org.n27.nutshell.detail.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -33,6 +34,7 @@ import org.n27.nutshell.detail.presentation.mapping.toUiState
 
 class DetailViewModel @AssistedInject constructor(
     @Assisted private val key: String,
+    @Assisted private val savedStateHandle: SavedStateHandle,
     private val repository: NutshellRepositoryImpl,
     private val tracker: DetailTracker,
     private val coroutineDispatcher: CoroutineDispatcherProvider,
@@ -54,12 +56,17 @@ class DetailViewModel @AssistedInject constructor(
 
     fun handleAction(action: DetailAction) {
         when (action) {
-            GetDetail -> getDetail()
+            GetDetail -> onGetDetail()
             BackClicked -> onBackClicked()
             RetryClicked -> onRetryClicked()
             is InfoClicked -> onInfoClicked(action)
             is NavItemClicked -> onNavItemClicked(action)
         }
+    }
+
+    // The view asks again every time it is recreated, which must not reset the selected tab
+    private fun onGetDetail() {
+        if (!::detail.isInitialized) getDetail()
     }
 
     private fun onBackClicked() {
@@ -83,6 +90,8 @@ class DetailViewModel @AssistedInject constructor(
     }
 
     private fun getTab(id: Int) {
+        savedStateHandle[SELECTED_TAB] = id
+
         viewModelState.update {
             it.copy(tab = detail.tabs[id])
         }
@@ -106,7 +115,7 @@ class DetailViewModel @AssistedInject constructor(
             detail = it
             viewModelState.update { state ->
                 state.copy(
-                    tab = it.tabs[0],
+                    tab = it.tabs[savedStateHandle[SELECTED_TAB] ?: 0],
                     nav = it.nav,
                     isLoading = false,
                     error = null
@@ -127,6 +136,10 @@ class DetailViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(key: String): DetailViewModel
+        fun create(key: String, savedStateHandle: SavedStateHandle): DetailViewModel
+    }
+
+    private companion object {
+        private const val SELECTED_TAB = "selected_tab"
     }
 }
