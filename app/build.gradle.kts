@@ -46,8 +46,8 @@ android {
         applicationId = "org.n27.nutshell"
         minSdk = properties.getProperty("minSdkV").toInt()
         targetSdk = sdkV
-        versionCode = 11
-        versionName = "1.0.6-debug"
+        versionCode = 12
+        versionName = "1.0.7-debug"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

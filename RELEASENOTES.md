@@ -1,5 +1,18 @@
 # Release notes #
 
+### 1.0.6 (2026-12-20) ###
+
+* Target SDK version updated to 37.
+* Toolchain and dependencies updated.
+* Fix selected tab showing the wrong data after the screen is recreated.
+
+### 1.0.5 (2026-04-24) ###
+
+* Remove `Result` from the Firebase API, keeping it in the repository.
+* Replace `kapt` by `KSP`.
+* Replace deprecated `rememberRipple` by `ripple`.
+* Dependencies updated.
+
 ### 1.0.4 (2025-09-21) ###
 
 * Target SDK version updated.
